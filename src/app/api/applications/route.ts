@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
     if (!body.platforms || body.platforms.length === 0) {
       return NextResponse.json(
-        { success: false, message: "Alege cel puțin o platformă (Glovo sau Wolt)." },
+        { success: false, message: "Selectează platforma Glovo." },
         { status: 400 }
       );
     }
@@ -119,7 +119,7 @@ export async function POST(req: Request) {
     }
 
     // Assigned strictly to the recruiter, or chosen recruiter if admin
-    const assignedRecruiter = user.role === "admin" ? (body.recruiter || "glovowolt") : user.username;
+    const assignedRecruiter = user.role === "admin" ? (body.recruiter || "lcdchisinau") : user.username;
 
     // Save images if present
     const idCardPhotoUrl = body.idCardPhoto ? await saveBase64Image(body.idCardPhoto, "buletin") : "";

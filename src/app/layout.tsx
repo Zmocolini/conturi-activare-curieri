@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Activare Cont Curier | Glovo & Wolt",
-  description: "Înregistrare și activare conturi curieri parteneri Glovo și Wolt",
+  title: "Activare Cont Curier | Glovo",
+  description: "Înregistrare și activare conturi curieri parteneri Glovo",
 };
 
 export default function RootLayout({

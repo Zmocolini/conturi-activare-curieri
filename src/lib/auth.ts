@@ -3,21 +3,9 @@ import { UserAccount } from "./types";
 
 export const RECRUITERS: UserAccount[] = [
   {
-    username: "glovowolt",
-    password: "recrutare123",
-    displayName: "Husein (GlovoWolt)",
-    role: "recruiter",
-  },
-  {
-    username: "ionutvarga",
-    password: "recrutare123",
-    displayName: "Ionuț Varga",
-    role: "recruiter",
-  },
-  {
-    username: "pozitiv",
-    password: "pozitiv123",
-    displayName: "Pozitiv",
+    username: "lcdchisinau",
+    password: "lcd123",
+    displayName: "LCD Chișinău",
     role: "recruiter",
   },
   {

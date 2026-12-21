@@ -52,6 +52,7 @@ async function parseJsonResponse(res: Response): Promise<any> {
 }
 
 function getRecruiterLabel(recruiter: string): string {
+  if (recruiter === "lcdchisinau") return "LCD Chișinău";
   if (recruiter === "glovowolt") return "Husein (GlovoWolt)";
   if (recruiter === "ionutvarga") return "Ionuț Varga";
   if (recruiter === "pozitiv") return "Pozitiv";
@@ -67,7 +68,7 @@ export default function UnifiedManagerPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   // Admin filter tabs
-  const [adminActiveTab, setAdminActiveTab] = useState<"husein" | "ionutvarga" | "pozitiv" | "all">("husein");
+  const [adminActiveTab, setAdminActiveTab] = useState<"lcdchisinau" | "all">("lcdchisinau");
 
   // Login form state
   const [loginUsername, setLoginUsername] = useState("");
@@ -88,7 +89,7 @@ export default function UnifiedManagerPage() {
   // Add Ticket Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [formTicketType, setFormTicketType] = useState<TicketType>("activare_cont");
-  const [formTargetRecruiter, setFormTargetRecruiter] = useState<"glovowolt" | "ionutvarga" | "pozitiv">("glovowolt");
+  const [formTargetRecruiter, setFormTargetRecruiter] = useState<"lcdchisinau">("lcdchisinau");
   const [formFullName, setFormFullName] = useState("");
   const [formCourierUid, setFormCourierUid] = useState("");
   const [formPhone, setFormPhone] = useState("");
@@ -638,9 +639,7 @@ export default function UnifiedManagerPage() {
     return applications.filter((app) => {
       // If admin, filter strictly by selected manager tab
       if (currentUser?.role === "admin") {
-        if (adminActiveTab === "husein" && app.recruiter !== "glovowolt") return false;
-        if (adminActiveTab === "ionutvarga" && app.recruiter !== "ionutvarga") return false;
-        if (adminActiveTab === "pozitiv" && app.recruiter !== "pozitiv") return false;
+        if (adminActiveTab === "lcdchisinau" && app.recruiter !== "lcdchisinau") return false;
       }
 
       const matchesSearch =
@@ -761,11 +760,7 @@ export default function UnifiedManagerPage() {
                   className={`text-xs px-2.5 py-0.5 rounded-full font-black ${
                     currentUser.role === "admin"
                       ? "bg-purple-400 text-purple-950"
-                      : currentUser.username === "glovowolt"
-                      ? "bg-amber-400 text-amber-950"
-                      : currentUser.username === "pozitiv"
-                      ? "bg-emerald-400 text-emerald-950"
-                      : "bg-sky-400 text-sky-950"
+                      : "bg-amber-400 text-amber-950"
                   }`}
                 >
                   {currentUser.displayName}
@@ -823,22 +818,22 @@ export default function UnifiedManagerPage() {
           </div>
         )}
 
-        {/* Action Banner: 3 Dedicated Buttons for Creating Tickets (DOAR PENTRU RECRUTORI: Husein & Ionuț Varga) */}
+        {/* Action Banner: 3 Dedicated Buttons for Creating Tickets (Glovo Only) */}
         {currentUser.role !== "admin" && (
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
                 <h2 className="text-lg font-black text-slate-900">
-                  Gestiune Tichete Curieri (Glovo &amp; Wolt)
+                  Gestiune Tichete Curieri (Glovo)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Creează un tichet nou pentru activare cont, schimbare autovehicul sau schimbare număr de telefon.
+                  Creează un tichet nou pentru activare cont Glovo, schimbare autovehicul sau schimbare număr de telefon.
                 </p>
               </div>
             </div>
 
-            {/* 5 Prominent Ticket Creation Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-4">
+            {/* 3 Prominent Ticket Creation Buttons */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
               {/* Button 1: Activare Cont Glovo */}
               <button
                 type="button"
@@ -854,22 +849,7 @@ export default function UnifiedManagerPage() {
                 </div>
               </button>
 
-              {/* Button 2: Activare Cont Wolt */}
-              <button
-                type="button"
-                onClick={() => openNewTicketModal("activare_cont", "wolt")}
-                className="p-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-600 text-white font-black text-xs transition shadow-sm hover:shadow-md flex items-center gap-3 text-left active:scale-[0.98]"
-              >
-                <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                  <Plus className="w-5 h-5 stroke-[3] text-white" />
-                </div>
-                <div>
-                  <div className="font-black text-white">Tichet: Activare Wolt</div>
-                  <div className="text-[11px] text-cyan-100 font-medium">Buletin, selfie, curier Wolt</div>
-                </div>
-              </button>
-
-              {/* Button 3: Schimbare Autovehicul Glovo */}
+              {/* Button 2: Schimbare Autovehicul Glovo */}
               <button
                 type="button"
                 onClick={() => openNewTicketModal("schimbare_vehicul", "glovo")}
@@ -884,25 +864,10 @@ export default function UnifiedManagerPage() {
                 </div>
               </button>
 
-              {/* Button 4: Schimbare Autovehicul Wolt */}
+              {/* Button 3: Schimbare Numar Telefon */}
               <button
                 type="button"
-                onClick={() => openNewTicketModal("schimbare_vehicul", "wolt")}
-                className="p-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs transition shadow-sm hover:shadow-md flex items-center gap-3 text-left active:scale-[0.98]"
-              >
-                <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                  <Car className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <div className="font-black text-white">Schimbare Vehicul Wolt</div>
-                  <div className="text-[11px] text-indigo-200 font-medium">Fără poze necesare</div>
-                </div>
-              </button>
-
-              {/* Button 5: Schimbare Numar Telefon */}
-              <button
-                type="button"
-                onClick={() => openNewTicketModal("schimbare_telefon")}
+                onClick={() => openNewTicketModal("schimbare_telefon", "glovo")}
                 className="p-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs transition shadow-sm hover:shadow-md flex items-center gap-3 text-left active:scale-[0.98]"
               >
                 <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -927,54 +892,20 @@ export default function UnifiedManagerPage() {
               </span>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              {/* Tab Husein */}
+              {/* Tab LCD Chisinau */}
               <button
                 type="button"
-                onClick={() => setAdminActiveTab("husein")}
+                onClick={() => setAdminActiveTab("lcdchisinau")}
                 className={`flex-1 min-w-[170px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
-                  adminActiveTab === "husein"
+                  adminActiveTab === "lcdchisinau"
                     ? "bg-amber-400 text-amber-950 shadow-md ring-2 ring-amber-400/40"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
                 }`}
               >
                 <span className="text-base">👤</span>
-                <span>HUSEIN (GlovoWolt)</span>
+                <span>LCD CHIȘINĂU</span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-white/90 text-amber-950 shadow-2xs">
-                  {applications.filter((a) => a.recruiter === "glovowolt").length}
-                </span>
-              </button>
-
-              {/* Tab Ionuț Varga */}
-              <button
-                type="button"
-                onClick={() => setAdminActiveTab("ionutvarga")}
-                className={`flex-1 min-w-[170px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
-                  adminActiveTab === "ionutvarga"
-                    ? "bg-sky-500 text-white shadow-md ring-2 ring-sky-400/40"
-                    : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
-                }`}
-              >
-                <span className="text-base">👤</span>
-                <span>IONUȚ VARGA</span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-white/20 text-white shadow-2xs">
-                  {applications.filter((a) => a.recruiter === "ionutvarga").length}
-                </span>
-              </button>
-
-              {/* Tab Pozitiv */}
-              <button
-                type="button"
-                onClick={() => setAdminActiveTab("pozitiv")}
-                className={`flex-1 min-w-[170px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
-                  adminActiveTab === "pozitiv"
-                    ? "bg-emerald-600 text-white shadow-md ring-2 ring-emerald-500/40"
-                    : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
-                }`}
-              >
-                <span className="text-base">👤</span>
-                <span>POZITIV</span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-white/20 text-white shadow-2xs">
-                  {applications.filter((a) => a.recruiter === "pozitiv").length}
+                  {applications.filter((a) => a.recruiter === "lcdchisinau").length}
                 </span>
               </button>
 
@@ -1084,7 +1015,6 @@ export default function UnifiedManagerPage() {
             >
               <option value="all">Toate aplicațiile</option>
               <option value="glovo">Glovo</option>
-              <option value="wolt">Wolt</option>
             </select>
 
             <select
@@ -1139,11 +1069,9 @@ export default function UnifiedManagerPage() {
                     {/* Manager Tag */}
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                        app.recruiter === "glovowolt"
+                        app.recruiter === "lcdchisinau"
                           ? "bg-amber-100 text-amber-900 border border-amber-300"
-                          : app.recruiter === "pozitiv"
-                          ? "bg-emerald-100 text-emerald-900 border border-emerald-300"
-                          : "bg-sky-100 text-sky-900 border border-sky-300"
+                          : "bg-slate-100 text-slate-800 border border-slate-300"
                       }`}
                     >
                       Manager: {getRecruiterLabel(app.recruiter)}
@@ -1682,25 +1610,15 @@ export default function UnifiedManagerPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-900 text-white">
               <div className="flex items-center gap-2.5">
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold ${
-                    formPlatforms.includes("wolt") && formTicketType !== "schimbare_telefon"
-                      ? "bg-cyan-500 text-white"
-                      : "bg-amber-400 text-amber-950"
-                  }`}
-                >
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold bg-amber-400 text-amber-950">
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm">
                     {formTicketType === "schimbare_vehicul"
-                      ? formPlatforms.includes("wolt")
-                        ? "Creare Tichet: Schimbare Vehicul Wolt"
-                        : "Creare Tichet: Schimbare Vehicul Glovo"
+                      ? "Creare Tichet: Schimbare Vehicul Glovo"
                       : formTicketType === "schimbare_telefon"
                       ? "Creare Tichet: Schimbare Număr Telefon"
-                      : formPlatforms.includes("wolt")
-                      ? "Creare Tichet: Activare Cont Wolt"
                       : "Creare Tichet: Activare Cont Glovo"}
                   </h3>
                   <p className="text-[11px] text-slate-400">
@@ -1727,7 +1645,7 @@ export default function UnifiedManagerPage() {
                 <label className="block text-xs font-bold text-slate-800 mb-2">
                   Selectează tipul tichetului pe care vrei să îl creezi:
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -1735,7 +1653,7 @@ export default function UnifiedManagerPage() {
                       setFormPlatforms(["glovo"]);
                     }}
                     className={`p-2.5 rounded-xl border-2 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition ${
-                      formTicketType === "activare_cont" && formPlatforms.includes("glovo")
+                      formTicketType === "activare_cont"
                         ? "border-amber-400 bg-amber-50 text-amber-950 shadow-xs ring-2 ring-amber-400/20"
                         : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
                     }`}
@@ -1746,26 +1664,11 @@ export default function UnifiedManagerPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormTicketType("activare_cont");
-                      setFormPlatforms(["wolt"]);
-                    }}
-                    className={`p-2.5 rounded-xl border-2 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition ${
-                      formTicketType === "activare_cont" && formPlatforms.includes("wolt")
-                        ? "border-cyan-500 bg-cyan-50 text-cyan-950 shadow-xs ring-2 ring-cyan-400/20"
-                        : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>🔵 Activare Wolt</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
                       setFormTicketType("schimbare_vehicul");
                       setFormPlatforms(["glovo"]);
                     }}
                     className={`p-2.5 rounded-xl border-2 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition ${
-                      formTicketType === "schimbare_vehicul" && formPlatforms.includes("glovo")
+                      formTicketType === "schimbare_vehicul"
                         ? "border-purple-500 bg-purple-50 text-purple-950 shadow-xs ring-2 ring-purple-500/20"
                         : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
                     }`}
@@ -1776,23 +1679,9 @@ export default function UnifiedManagerPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setFormTicketType("schimbare_vehicul");
-                      setFormPlatforms(["wolt"]);
-                      setFormIdCardPhoto("");
-                      setFormSelfiePhoto("");
+                      setFormTicketType("schimbare_telefon");
+                      setFormPlatforms(["glovo"]);
                     }}
-                    className={`p-2.5 rounded-xl border-2 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition ${
-                      formTicketType === "schimbare_vehicul" && formPlatforms.includes("wolt")
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-950 shadow-xs ring-2 ring-indigo-500/20"
-                        : "border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>🚗 Vehicul Wolt</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFormTicketType("schimbare_telefon")}
                     className={`p-2.5 rounded-xl border-2 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition ${
                       formTicketType === "schimbare_telefon"
                         ? "border-sky-500 bg-sky-50 text-sky-950 shadow-xs ring-2 ring-sky-500/20"
@@ -1810,130 +1699,37 @@ export default function UnifiedManagerPage() {
                   <label className="block text-xs font-bold text-slate-800 mb-2">
                     Atribuie acest tichet managerului:
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3">
                     <button
                       type="button"
-                      onClick={() => setFormTargetRecruiter("glovowolt")}
+                      onClick={() => setFormTargetRecruiter("lcdchisinau")}
                       className={`py-2.5 px-3 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 transition ${
-                        formTargetRecruiter === "glovowolt"
+                        formTargetRecruiter === "lcdchisinau"
                           ? "border-amber-400 bg-amber-100 text-amber-950 shadow-xs"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                       }`}
                     >
-                      <span>👤 Husein (GlovoWolt)</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setFormTargetRecruiter("ionutvarga")}
-                      className={`py-2.5 px-3 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 transition ${
-                        formTargetRecruiter === "ionutvarga"
-                          ? "border-sky-500 bg-sky-100 text-sky-950 shadow-xs"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <span>👤 Ionuț Varga</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setFormTargetRecruiter("pozitiv")}
-                      className={`py-2.5 px-3 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 transition ${
-                        formTargetRecruiter === "pozitiv"
-                          ? "border-emerald-500 bg-emerald-100 text-emerald-950 shadow-xs"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <span>👤 Pozitiv</span>
+                      <span>👤 LCD Chișinău</span>
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* 1. Platformă: indicator dedicat la Activare Cont și Schimbare Vehicul, sau selector la Schimbare Telefon */}
-              {formTicketType !== "schimbare_telefon" ? (
-                <div
-                  className={`p-3.5 rounded-2xl border-2 flex items-center justify-between ${
-                    formPlatforms.includes("wolt")
-                      ? "border-cyan-400 bg-cyan-50/60 text-cyan-950"
-                      : "border-amber-400 bg-amber-50/60 text-amber-950"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`px-3 py-1 rounded-lg text-xs font-black ${
-                        formPlatforms.includes("wolt")
-                          ? "bg-cyan-500 text-white"
-                          : "bg-amber-400 text-amber-950"
-                      }`}
-                    >
-                      {formPlatforms.includes("wolt") ? "WOLT" : "GLOVO"}
-                    </span>
-                    <span className="text-xs font-bold">
-                      {formTicketType === "schimbare_vehicul"
-                        ? formPlatforms.includes("wolt")
-                          ? "Tichet dedicat pentru Schimbare Autovehicul Wolt (fără poze)"
-                          : "Tichet dedicat pentru Schimbare Autovehicul Glovo"
-                        : formPlatforms.includes("wolt")
-                        ? "Tichet dedicat pentru Activare Cont Wolt"
-                        : "Tichet dedicat pentru Activare Cont Glovo"}
-                    </span>
-                  </div>
+              {/* 1. Platformă: exclusiv Glovo */}
+              <div className="p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50/60 text-amber-950 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="px-3 py-1 rounded-lg text-xs font-black bg-amber-400 text-amber-950">
+                    GLOVO
+                  </span>
+                  <span className="text-xs font-bold">
+                    {formTicketType === "schimbare_vehicul"
+                      ? "Tichet dedicat pentru Schimbare Autovehicul Glovo"
+                      : formTicketType === "schimbare_telefon"
+                      ? "Tichet dedicat pentru Schimbare Număr Telefon Glovo"
+                      : "Tichet dedicat pentru Activare Cont Glovo"}
+                  </span>
                 </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-2">
-                    Platformă vizată (alege Glovo sau Wolt)
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div
-                      onClick={() => togglePlatform("glovo")}
-                      className={`cursor-pointer rounded-2xl p-3.5 border-2 transition-all duration-200 relative ${
-                        formPlatforms.includes("glovo")
-                          ? "border-amber-400 bg-amber-50/50 shadow-xs ring-2 ring-amber-400/20"
-                          : "border-slate-200 hover:border-slate-300 bg-white"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="px-2 py-0.5 bg-amber-400 text-amber-950 rounded-md text-xs font-black">
-                          Glovo
-                        </span>
-                        <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                            formPlatforms.includes("glovo") ? "bg-amber-500 text-white" : "border border-slate-300"
-                          }`}
-                        >
-                          {formPlatforms.includes("glovo") && "✓"}
-                        </div>
-                      </div>
-                      <p className="font-semibold text-xs text-slate-800">Cont Glovo</p>
-                    </div>
-
-                    <div
-                      onClick={() => togglePlatform("wolt")}
-                      className={`cursor-pointer rounded-2xl p-3.5 border-2 transition-all duration-200 relative ${
-                        formPlatforms.includes("wolt")
-                          ? "border-sky-400 bg-sky-50/50 shadow-xs ring-2 ring-sky-400/20"
-                          : "border-slate-200 hover:border-slate-300 bg-white"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="px-2 py-0.5 bg-sky-500 text-white rounded-md text-xs font-black">
-                          Wolt
-                        </span>
-                        <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                            formPlatforms.includes("wolt") ? "bg-sky-500 text-white" : "border border-slate-300"
-                          }`}
-                        >
-                          {formPlatforms.includes("wolt") && "✓"}
-                        </div>
-                      </div>
-                      <p className="font-semibold text-xs text-slate-800">Cont Wolt</p>
-                    </div>
-                  </div>
-                </div>
-              )}
+              </div>
 
               {/* CAMPURI SPECIFICE PER TIP TICHET */}
 
