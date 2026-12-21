@@ -53,9 +53,6 @@ async function parseJsonResponse(res: Response): Promise<any> {
 
 function getRecruiterLabel(recruiter: string): string {
   if (recruiter === "lcdchisinau") return "LCD Chișinău";
-  if (recruiter === "glovowolt") return "Husein (GlovoWolt)";
-  if (recruiter === "ionutvarga") return "Ionuț Varga";
-  if (recruiter === "pozitiv") return "Pozitiv";
   return recruiter;
 }
 
@@ -95,7 +92,7 @@ export default function UnifiedManagerPage() {
   const [formPhone, setFormPhone] = useState("");
   const [formNewPhone, setFormNewPhone] = useState("");
   const [formEmail, setFormEmail] = useState("");
-  const [formCity, setFormCity] = useState("București");
+  const [formCity, setFormCity] = useState("Chișinău");
   const [formPlatforms, setFormPlatforms] = useState<PlatformType[]>(["glovo"]);
   const [formVehicleType, setFormVehicleType] = useState<VehicleType>("masina");
   const [formOldVehicleType, setFormOldVehicleType] = useState<VehicleType>("bicicleta");
@@ -342,7 +339,7 @@ export default function UnifiedManagerPage() {
     }
 
     if (formPlatforms.length === 0) {
-      setSubmitError("Selectează cel puțin o platformă (Glovo sau Wolt).");
+      setSubmitError("Selectează platforma Glovo.");
       return;
     }
 
@@ -751,11 +748,11 @@ export default function UnifiedManagerPage() {
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center font-black text-base shadow-xs">
-              GW
+              G
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold text-white">Portal Tichete Curieri</h1>
+                <h1 className="text-base font-bold text-white">Portal Tichete Curieri Glovo</h1>
                 <span
                   className={`text-xs px-2.5 py-0.5 rounded-full font-black ${
                     currentUser.role === "admin"
@@ -886,7 +883,7 @@ export default function UnifiedManagerPage() {
         {currentUser.role === "admin" && (
           <div className="bg-white p-3 rounded-3xl border border-slate-200/90 shadow-xs space-y-2">
             <div className="text-xs font-bold text-slate-500 uppercase tracking-wider px-2 pt-1 flex items-center justify-between">
-              <span>Filtrare Tichete per Manager:</span>
+              <span>Subcontractor Activ (Glovo):</span>
               <span className="text-[11px] text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full font-bold border border-purple-200">
                 Coordonator Central
               </span>
@@ -896,33 +893,12 @@ export default function UnifiedManagerPage() {
               <button
                 type="button"
                 onClick={() => setAdminActiveTab("lcdchisinau")}
-                className={`flex-1 min-w-[170px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
-                  adminActiveTab === "lcdchisinau"
-                    ? "bg-amber-400 text-amber-950 shadow-md ring-2 ring-amber-400/40"
-                    : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
-                }`}
+                className="flex-1 min-w-[200px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer bg-amber-400 text-amber-950 shadow-md ring-2 ring-amber-400/40"
               >
                 <span className="text-base">👤</span>
                 <span>LCD CHIȘINĂU</span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-white/90 text-amber-950 shadow-2xs">
                   {applications.filter((a) => a.recruiter === "lcdchisinau").length}
-                </span>
-              </button>
-
-              {/* Tab Toate */}
-              <button
-                type="button"
-                onClick={() => setAdminActiveTab("all")}
-                className={`flex-1 min-w-[150px] py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
-                  adminActiveTab === "all"
-                    ? "bg-slate-900 text-white shadow-md ring-2 ring-slate-700"
-                    : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
-                }`}
-              >
-                <Users className="w-4 h-4" />
-                <span>Toate Tichetele</span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-white/20 text-white shadow-2xs">
-                  {applications.length}
                 </span>
               </button>
             </div>
@@ -1009,15 +985,6 @@ export default function UnifiedManagerPage() {
             </select>
 
             <select
-              value={platformFilter}
-              onChange={(e) => setPlatformFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            >
-              <option value="all">Toate aplicațiile</option>
-              <option value="glovo">Glovo</option>
-            </select>
-
-            <select
               value={vehicleFilter}
               onChange={(e) => setVehicleFilter(e.target.value)}
               className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -1079,25 +1046,14 @@ export default function UnifiedManagerPage() {
 
                     {/* Ticket Type Tag */}
                     {app.ticketType === "schimbare_vehicul" ? (
-                      app.platforms.includes("wolt") && !app.platforms.includes("glovo") ? (
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold border border-indigo-300 flex items-center gap-1">
-                          <Car className="w-3 h-3 text-indigo-700" />
-                          <span>Tichet: Schimbare Vehicul Wolt</span>
-                        </span>
-                      ) : (
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold border border-purple-300 flex items-center gap-1">
-                          <Car className="w-3 h-3 text-purple-700" />
-                          <span>Tichet: Schimbare Vehicul Glovo</span>
-                        </span>
-                      )
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold border border-purple-300 flex items-center gap-1">
+                        <Car className="w-3 h-3 text-purple-700" />
+                        <span>Tichet: Schimbare Vehicul Glovo</span>
+                      </span>
                     ) : app.ticketType === "schimbare_telefon" ? (
                       <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold border border-sky-300 flex items-center gap-1">
                         <Smartphone className="w-3 h-3 text-sky-700" />
-                        <span>Tichet: Schimbare Telefon</span>
-                      </span>
-                    ) : app.platforms.includes("wolt") && !app.platforms.includes("glovo") ? (
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-900 font-bold border border-cyan-300 flex items-center gap-1">
-                        <span>🆕 Tichet: Activare Wolt</span>
+                        <span>Tichet: Schimbare Telefon Glovo</span>
                       </span>
                     ) : (
                       <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300 flex items-center gap-1">
@@ -1198,20 +1154,11 @@ export default function UnifiedManagerPage() {
                     </div>
                   ) : null}
 
-                  {/* Platforms Badges */}
+                  {/* Platform Badge */}
                   <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                    {app.platforms.map((p) => (
-                      <span
-                        key={p}
-                        className={`text-xs px-2.5 py-0.5 rounded-md font-bold ${
-                          p === "glovo"
-                            ? "bg-amber-100 text-amber-900 border border-amber-300"
-                            : "bg-sky-100 text-sky-900 border border-sky-300"
-                        }`}
-                      >
-                        {p === "glovo" ? "Glovo" : "Wolt"}
-                      </span>
-                    ))}
+                    <span className="text-xs px-2.5 py-0.5 rounded-md font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                      Glovo
+                    </span>
                   </div>
 
                   {/* PROMINENT REJECTION REASON ALERT (În caz că este respins) */}
@@ -1738,11 +1685,7 @@ export default function UnifiedManagerPage() {
                 <div className="bg-purple-50/60 p-4 rounded-2xl border border-purple-200 space-y-4">
                   <h4 className="font-bold text-xs text-purple-950 flex items-center gap-1.5">
                     <Car className="w-4 h-4 text-purple-700" />
-                    <span>
-                      {formPlatforms.includes("wolt")
-                        ? "Detalii Schimbare Autovehicul Wolt"
-                        : "Detalii Schimbare Autovehicul Glovo"}
-                    </span>
+                    <span>Detalii Schimbare Autovehicul Glovo</span>
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2042,7 +1985,7 @@ export default function UnifiedManagerPage() {
                       </label>
                       <input
                         type="text"
-                        placeholder="București, Cluj, Timișoara etc."
+                        placeholder="Chișinău, Bălți etc."
                         value={formCity}
                         onChange={(e) => setFormCity(e.target.value)}
                         className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white text-slate-900 font-medium"

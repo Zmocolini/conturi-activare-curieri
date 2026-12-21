@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getApplications, saveApplication, saveBase64Image } from "@/lib/storage";
 import { Application, ApplicationSubmission, TicketType } from "@/lib/types";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, RECRUITERS } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -13,9 +13,15 @@ export async function GET() {
       );
     }
 
-    // If admin, return ALL applications. If recruiter, return only their own.
+    // If admin, return only tickets belonging to active recruiters (exclude removed ones) and Glovo.
+    const activeRecruiters = new Set(
+      RECRUITERS.filter((r) => r.role === "recruiter").map((r) => r.username)
+    );
     const recruiterFilter = user.role === "admin" ? undefined : user.username;
-    const list = await getApplications(recruiterFilter);
+    const rawList = await getApplications(recruiterFilter);
+    const list = rawList.filter(
+      (app) => activeRecruiters.has(app.recruiter) && app.platforms.includes("glovo")
+    );
     return NextResponse.json({
       success: true,
       recruiter: user.username,
